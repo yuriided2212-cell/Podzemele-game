@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {createWorld} from './world.js';
 import {Player} from './player.js';
 import {GameUI} from './ui.js';
-import './style.css';
+import '../style.css';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ba99b);scene.fog=new THREE.Fog(0x9ba99b,35,105);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;document.querySelector('#game').appendChild(renderer.domElement);
