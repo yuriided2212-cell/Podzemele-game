@@ -60,7 +60,7 @@ function makeTrain(type){
  return g;
 }
 const trains=trainTypes.map((_,i)=>makeTrain(i));trains.forEach(t=>{scene.add(t);t.visible=false});
-let activeTrain=0;trains[0].visible=true;const train=trains[0];
+trains[0].visible=true;
 function person(x,z,color){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const body=box(g,0,1,0,.55,1,.35,mat(color));const head=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),mat(0xd0a47d));head.position.y=1.72;g.add(head);return g}
 const npc=[];for(let i=0;i<18;i++)npc.push(person((Math.random()-.5)*12,Math.random()*260-260,i%4===0?0x344c6a:0x687a63));const guard=person(13,5,0x253d55);
 const player={x:0,z:8,yaw:0,pitch:0};let stick={x:0,y:0},drag=null,ride=false,trainZ=35,speed=0,stationIndex=0,elapsed=0,activeTrain=0;
