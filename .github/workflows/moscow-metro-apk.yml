@@ -1,0 +1,35 @@
+name: Build Moscow Metro APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'moscow-metro/**'
+      - '.github/workflows/moscow-metro-apk.yml'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: moscow-metro
+        run: npm install
+      - name: Build web app
+        working-directory: moscow-metro
+        run: npm run build
+      - name: Add Android platform
+        working-directory: moscow-metro
+        run: npx cap add android
+      - name: Sync Android
+        working-directory: moscow-metro
+        run: npx cap sync android
+      - name: Build APK
+        working-directory: moscow-metro/android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moscow-metro-debug-apk
+          path: moscow-metro/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
