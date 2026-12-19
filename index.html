@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#151a18"><title>Подземье: Диггеры</title></head>
+<body><div id="game"></div><div id="hud">
+<div class="status"><div class="line"><span>ЗДОРОВЬЕ</span><b id="hp-value">100</b></div><div class="bar"><i id="hp-bar"></i></div><div class="line minor"><span id="location">ПОСЁЛОК</span><span id="mask-status">ГП-5: не найден</span></div></div>
+<div id="message">Исследуй посёлок. Найди вход в убежище.</div><div id="crosshair">+</div><button id="interact" class="action">ОСМОТРЕТЬ</button>
+<div id="start" class="overlay"><div class="panel"><small>АТМОСФЕРНОЕ ПРИКЛЮЧЕНИЕ</small><h1>ПОДЗЕМЬЕ</h1><p>Старый посёлок хранит вход в бомбоубежище. Спустись по лестнице и найди противогаз.</p><button id="start-button">НАЧАТЬ</button><p class="hint">На ПК: WASD + мышь · На телефоне: джойстик + свайп</p></div></div>
+<div id="death" class="overlay hidden"><div class="panel"><h1>ТЫ ПОГИБ</h1><button id="respawn">ВОЗРОДИТЬСЯ</button></div></div></div>
+<div id="mobile"><div id="joystick"><div id="stick"></div></div><div class="look-hint">Проведи пальцем справа, чтобы осмотреться</div><button id="jump" class="round">↑</button></div>
+<script type="module" src="/src/main.js"></script></body></html>
