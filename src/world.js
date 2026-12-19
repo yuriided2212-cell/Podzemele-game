@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 function mat(color,roughness=1,extra={}){return new THREE.MeshStandardMaterial({color,roughness,...extra})}
-function box(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function box(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.castShadow=false;m.receiveShadow=false;parent.add(m);return m}
 function cylinder(parent,x,y,z,r1,r2,h,material,segments=16,rotation=null){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);m.position.set(x,y,z);if(rotation)m.rotation.set(...rotation);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function texture(color,noise=0){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=color;g.fillRect(0,0,256,256);for(let i=0;i<1800;i++){g.fillStyle=`rgba(20,25,18,${Math.random()*noise})`;g.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*3,1+Math.random()*3)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(8,8);return t}
 export function createWorld(scene){
@@ -80,7 +80,7 @@ export function createWorld(scene){
  const glowCity=mat(0xffe6b5,.25,{emissive:0xffbd69,emissiveIntensity:1.6});
  const facade=mat(0x77766d),windowMat=mat(0x263e49,.22,{metalness:.25}),roofMat=mat(0x343936);
  for(let z=-42;z<=42;z+=14){box(scene,-25,.02,z,1.1,.08,100,road);box(scene,25,.02,z,1.1,.08,100,road);for(const x of [-37,-13,13,37])cityBlock(scene,x,z,facade,roofMat,windowMat,metal)}
- for(let z=-44;z<=44;z+=11)for(const x of [-8,8]){cylinder(scene,x,3,z,.09,.13,6,metal,10);box(scene,x,6,z,.8,.12,.35,glowCity);const l=new THREE.PointLight(0xffdca0,1.1,10);l.position.set(x,5.6,z);scene.add(l)}
+ for(let z=-44;z<=44;z+=22)for(const x of [-8,8]){cylinder(scene,x,3,z,.09,.13,6,metal,10);box(scene,x,6,z,.8,.12,.35,glowCity)}
  // Large industrial plant with production hall, stacks and loading bays.
  const factory=new THREE.Group();factory.position.set(0,0,-22);scene.add(factory);
  box(factory,0,4,0,24,8,18,mat(0x666d6b));box(factory,0,8.2,0,24,.35,18,metal);
@@ -99,7 +99,7 @@ export function createWorld(scene){
  for(const z of [-35,-27,-17,-7]){box(scene,-9,bunkerY+2,z,.25,4,7,bc);box(scene,9,bunkerY+2,z,.25,4,7,bc)}
  for(const x of [-15,-12,12,15])cylinder(scene,x,bunkerY+4,-22,.14,.14,39,metal,16,[Math.PI/2,0,0]);
  const bunkerGlow=mat(0xffe6bd,.2,{emissive:0xffbd70,emissiveIntensity:2});
- for(let z=-39;z<=-5;z+=8)for(const x of [-8,0,8]){box(scene,x,bunkerY+5.25,z,1.6,.12,.55,dark);box(scene,x,bunkerY+5.17,z,1.35,.05,.35,bunkerGlow);const l=new THREE.PointLight(0xffd49b,13,13);l.position.set(x,bunkerY+4.4,z);scene.add(l)}
+ for(let z=-39;z<=-7;z+=16)for(const x of [-6,6]){box(scene,x,bunkerY+5.25,z,1.6,.12,.55,dark);box(scene,x,bunkerY+5.17,z,1.35,.05,.35,bunkerGlow);const l=new THREE.PointLight(0xffd49b,8,11);l.position.set(x,bunkerY+4.4,z);scene.add(l)}
  // Collectible display props: GP-5, GP-7, GP-4O, Hamster mask and AI-2 medkit.
  const loot=[];
  const addLoot=(type,x,y,z,color)=>{const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);const face=new THREE.Mesh(new THREE.SphereGeometry(.34,20,16),mat(color,.8));face.scale.set(1,.9,.7);g.add(face);for(const sx of [-.14,.14]){const rim=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,8,20),metal);rim.position.set(sx,.1,.23);g.add(rim);const lens=new THREE.Mesh(new THREE.CircleGeometry(.08,18),mat(0x9ab4a5,.18,{metalness:.2}));lens.position.set(sx,.1,.25);g.add(lens)}cylinder(g,0,-.22,.25,.12,.15,.28,metal,16,[Math.PI/2,0,0]);loot.push({type,group:g,position:new THREE.Vector3(x,y,z),found:false})};
