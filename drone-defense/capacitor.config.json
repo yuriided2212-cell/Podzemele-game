@@ -1,0 +1,9 @@
+{
+  "appId": "com.fielddefense.arcade",
+  "appName": "Полевая оборона",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
