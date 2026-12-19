@@ -12,10 +12,10 @@ const stations=['Центральная','Сосновая','Заводская'
 stations.forEach((s,i)=>{const z=stationZ[i];box(scene,8,1.1,z,13,2.2,34,concrete);box(scene,8,2.3,z,14,.25,35,mat(0x343e48));for(let k=-1;k<=1;k++){box(scene,8,1.2,z+k*9,12,.12,.3,mat(0xd2bd82))}box(scene,8,3,z,8,.12,1,mat(0xf5dfaa));for(let x of [5,11]){box(scene,x,3,z, .12,2,.12,mat(0x35424b))}for(let j=0;j<4;j++)box(scene,20+j*7,4+Math.random()*5,z-15,7,9+Math.random()*8,8,mat([0x777b79,0x8a786a,0x647783][j%3]))});
 for(let i=0;i<32;i++){const z=-i*9-12,x=(i%2?1:-1)*(18+Math.random()*30);const h=6+Math.random()*16;box(scene,x,h/2,z,8,h,8,mat([0x85877d,0x7b8588,0x8d7565][i%3]));}
 const trainTypes=[
- {name:'ЭП2ДН',base:0xb8c3c6,band:0x1870a5,front:0x26343b,style:'commuter'},
- {name:'ЭДМ4N',base:0xf0eee4,band:0x1b8c68,front:0x263b36,style:'commuter'},
+ {name:'ЭП2ДМ',base:0xb8c3c6,band:0x1870a5,front:0x26343b,style:'commuter'},
+ {name:'ЭД4М',base:0xf0eee4,band:0x1b8c68,front:0x263b36,style:'commuter'},
  {name:'Сапсан',base:0xe9ecee,band:0x1767a8,front:0x174e7a,style:'highspeed'},
- {name:'Ласточка',base:0xe5e8e8,band:0x263e50,front:0x202c38,style:'highspeed'}
+ {name:'Волга',base:0xe5e8e8,band:0x263e50,front:0x202c38,style:'highspeed'}
 ];
 function makeTrain(type){
  const spec=trainTypes[type],g=new THREE.Group(),body=mat(spec.base,.48),stripe=mat(spec.band,.42),dark=mat(spec.front,.32),window=mat(0x142d3b,.18),roof=mat(0xb9c0c1,.65),wheel=mat(0x171b1e,.8);
@@ -73,3 +73,43 @@ if(!ride){player.yaw+=stick.x*dt*1.6;player.z+=stick.y*dt*5;player.x+=stick.x*dt
 npc.forEach((n,i)=>{n.position.x+=Math.sin(elapsed*.3+i)*dt*.18});}
 let last=0;function frame(t){requestAnimationFrame(frame);const dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);renderer.render(scene,camera)}requestAnimationFrame(frame);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight)});
+
+/* City transit expansion: road, bus terminal and a scheduled city bus. */
+const asphalt=mat(0x30383b,.96),lane=mat(0xe4d7a8,.8),busPaint=mat(0xe6c64e,.5),busGlass=mat(0x18323b,.18),rubber=mat(0x15191b,.9);
+box(scene,17,-.35,-108,13,.35,300,asphalt);
+for(let z=-250;z<35;z+=12)box(scene,17.1,-.16,z, .16,.035,5,lane);
+for(let z of [8,-48,-101,-154,-207,-260]){
+ box(scene,8,-.02,z,16,.12,3,concrete);
+ box(scene,24,1.4,z,5,2.8,14,mat(0x626e70));
+ box(scene,24,2.9,z,5.2,.18,14,mat(0x34444b));
+ box(scene,24,1.9,z-5.8,4.2,.65,.08,mat(0xf0d88e));
+}
+box(scene,24,1,-10,28,2,24,mat(0x64706f));
+box(scene,24,2.1,-10,29,.25,25,mat(0x303b40));
+const bus=new THREE.Group();
+box(bus,0,1.65,0,3.05,2.8,10.8,busPaint);
+box(bus,0,2.9,-.2,2.9,.18,10.2,mat(0xe8d778));
+box(bus,0,1.7,0,3.1,.38,10.7,mat(0x273b42));
+for(let side of [-1,1]){
+ for(let z=-3.9;z<=4;z+=1.55)box(bus,side*1.54,2.15,z,.05,.95,1.25,busGlass);
+ box(bus,side*1.55,1.0,0,.05,.24,9.7,rubber);
+}
+box(bus,0,2.1,5.43,2.5,1.8,.08,busGlass);
+for(let x of [-1.12,1.12])for(let z of [-3.35,3.35]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.22,18),rubber);w.rotation.z=Math.PI/2;w.position.set(x,.55,z);bus.add(w)}
+for(let i=-2;i<=2;i++)box(bus,i*.42,1.05,-.3,.32,.6,mat(0x263e48));
+scene.add(bus);bus.position.set(17,0,8);
+const busStops=[8,-48,-101,-154,-207,-260];let busProgress=0,busBoarded=false,busStopIndex=0;
+function updateCityBus(dt){
+ busProgress+=dt*3.1;if(busProgress>268)busProgress=0;
+ const z=8-busProgress;let paused=false;
+ for(let i=0;i<busStops.length;i++){const p=8-busStops[i];if(Math.abs(busProgress-p)<1.2){paused=true;}}
+ bus.position.z=z;
+ if(paused)busProgress-=dt*3.1;
+ if(busBoarded){camera.position.set(17,2.2,z-1.2);camera.rotation.set(0,Math.PI,0);document.querySelector('#station').textContent='В автобусе · остановка '+(busStopIndex+1);}
+}
+const busBtn=document.createElement('button');busBtn.id='busBoard';busBtn.textContent='Сесть в автобус';document.body.appendChild(busBtn);
+Object.assign(busBtn.style,{position:'absolute',right:'22px',bottom:'100px',zIndex:'8',padding:'13px 16px',border:'0',borderRadius:'12px',background:'#e6c64e',color:'#182126',fontWeight:'800'});
+busBtn.onclick=()=>{if(!busBoarded){busBoarded=true;busBtn.textContent='Выйти на остановке';document.querySelector('#task').textContent='Автобус следует по городскому маршруту';}else{busBoarded=false;busBtn.textContent='Сесть в автобус';camera.position.set(17,2,bus.position.z-7);}};
+const oldFrame=frame;
+
+const cityTransitTick=()=>{const now=performance.now();if(!window.__cityTransitLast)window.__cityTransitLast=now;const dt=Math.min(.05,(now-window.__cityTransitLast)/1000);window.__cityTransitLast=now;updateCityBus(dt);requestAnimationFrame(cityTransitTick)};requestAnimationFrame(cityTransitTick);
