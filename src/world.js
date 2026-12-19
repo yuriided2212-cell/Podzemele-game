@@ -92,6 +92,11 @@ export function createWorld(scene){
  // Six distinct shelter entrances around the city.
  const bunkerEntrances=[[-34,-31],[-34,2],[-34,34],[34,-31],[34,2],[34,34]];
  bunkerEntrances.forEach(([x,z],i)=>{const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.25,0,5,.5,4,concrete);box(g,0,1.4,-1.7,3.4,2.8,.35,wall);box(g,0,2.9,-1.7,3.8,.22,.5,metal);box(g,0,.9,.9,2.2,.18,2.8,metal);for(let n=0;n<5;n++)box(g,0,.55-n*.28,1.1+n*.43,1.8,.12,.42,concrete);box(g,0,2.1,-1.48,1.6,.42,.06,stripe)});
+ // Six fully built underground shelters, each with a distinct purpose and layout.
+ const shelterNames=['КОМАНДНЫЙ ПУНКТ','МЕДБЛОК','ЖИЛОЙ СЕКТОР','СКЛАД ЗАПАСОВ','ФИЛЬТРОВАЛЬНАЯ','ЭНЕРГОУЗЕЛ'];
+ const shelterCenters=bunkerEntrances.map(([x,z])=>({x,z}));
+ shelterCenters.forEach((pos,i)=>buildShelterInterior(scene,pos.x,pos.z,i));
+
  // Vast factory shelter below the plant: central hall, side chambers, blast doors and services.
  const bunkerY=-8.2,bc=mat(0x656c69,.98),bFloor=mat(0x454d4a,.95);
  box(scene,0,bunkerY-2,-22,38,.35,42,bFloor);box(scene,0,bunkerY+2,-43,38,8,.45,bc);box(scene,-19,bunkerY+2,-22,.45,8,42,bc);box(scene,19,bunkerY+2,-22,.45,8,42,bc);box(scene,0,bunkerY+6,-22,38,.35,42,bc);
@@ -105,7 +110,7 @@ export function createWorld(scene){
  const addLoot=(type,x,y,z,color)=>{const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);const face=new THREE.Mesh(new THREE.SphereGeometry(.34,20,16),mat(color,.8));face.scale.set(1,.9,.7);g.add(face);for(const sx of [-.14,.14]){const rim=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,8,20),metal);rim.position.set(sx,.1,.23);g.add(rim);const lens=new THREE.Mesh(new THREE.CircleGeometry(.08,18),mat(0x9ab4a5,.18,{metalness:.2}));lens.position.set(sx,.1,.25);g.add(lens)}cylinder(g,0,-.22,.25,.12,.15,.28,metal,16,[Math.PI/2,0,0]);loot.push({type,group:g,position:new THREE.Vector3(x,y,z),found:false})};
  addLoot('ГП-5',-5,bunkerY,-22,0x35402f);addLoot('ГП-7',-1,bunkerY,-22,0x46523d);addLoot('ГП-4О',3,bunkerY,-22,0x5b5944);addLoot('Противогаз «Хомяк»',7,bunkerY,-22,0x303a32);
  const med=box(scene,-10,bunkerY,-32,.75,.45,.5,mat(0x9b3029));box(scene,-10,bunkerY+.24,-32,.32,.035,.06,mat(0xf0e9d8));box(scene,-10,bunkerY+.24,-32,.06,.035,.32,mat(0xf0e9d8));loot.push({type:'Аптечка АИ-2',group:med,position:new THREE.Vector3(-10,bunkerY,-32),found:false});
- return {mask,loot,bunkerEntrances,opened:false,isNearEntrance:p=>Math.abs(p.x)<3&&p.z>13&&p.z<17.5&&p.y<3,isNearMask:p=>Math.abs(p.x-1.7)<1.7&&Math.abs(p.z-25.2)<2&&p.y<-.8,nearLoot(p){return loot.find(item=>!item.found&&Math.hypot(p.x-item.position.x,p.y-item.position.y,p.z-item.position.z)<2.1)},collectLoot(item){item.found=true;scene.remove(item.group)},openBunker(){this.opened=true},removeMask(){scene.remove(mask)},floorAt(p){if(p.z>17&&p.z<23&&p.x>-1.6&&p.x<1.6)return -Math.max(0,(p.z-17)*.45);if(p.z>=23&&p.z<33&&p.x>-5.8&&p.x<5.8)return -3.95;if(p.z>-43&&p.z<-20&&Math.abs(p.x)<18)return -10.2;if(p.z>-20&&p.z<-5&&Math.abs(p.x)<2.2)return -Math.max(0,(-p.z-5)*.34);return 0},isSolid(p){return Math.abs(p.x)>48||Math.abs(p.z)>48}};
+ return {mask,loot,bunkerEntrances,shelterNames,shelterCenters,opened:false,currentShelter:-1,isNearEntrance(p){if(p.y<-2)return -1;return shelterCenters.findIndex(q=>Math.hypot(p.x-q.x,p.z-q.z)<3.2)},isNearExit(p){return p.y<-2&&this.currentShelter>=0&&Math.hypot(p.x-shelterCenters[this.currentShelter].x,p.z-shelterCenters[this.currentShelter].z)<3.0},enterShelter(i){this.currentShelter=i;return {x:shelterCenters[i].x,y:-8.5,z:shelterCenters[i].z}},exitShelter(){const q=shelterCenters[this.currentShelter];this.currentShelter=-1;return {x:q.x,y:1.7,z:q.z+4}},isNearMask:p=>Math.abs(p.x-1.7)<1.7&&Math.abs(p.z-25.2)<2&&p.y<-.8,nearLoot(p){return loot.find(item=>!item.found&&Math.hypot(p.x-item.position.x,p.y-item.position.y,p.z-item.position.z)<2.1)},collectLoot(item){item.found=true;scene.remove(item.group)},openBunker(){this.opened=true},removeMask(){scene.remove(mask)},floorAt(p){if(p.y<-2&&shelterCenters.some(q=>Math.abs(p.x-q.x)<9&&Math.abs(p.z-q.z)<10))return -10.2;if(p.z>17&&p.z<23&&p.x>-1.6&&p.x<1.6)return -Math.max(0,(p.z-17)*.45);if(p.z>=23&&p.z<33&&p.x>-5.8&&p.x<5.8)return -3.95;if(p.z>-43&&p.z<-20&&Math.abs(p.x)<18)return -10.2;if(p.z>-20&&p.z<-5&&Math.abs(p.x)<2.2)return -Math.max(0,(-p.z-5)*.34);return 0},isSolid(p){return Math.abs(p.x)>48||Math.abs(p.z)>48}};
 }
 function house(scene,x,z,wall,roof,wood,glass){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,1.5,0,7,3.0,6,wall);box(g,0,3.35,0,7.5,.25,6.5,wood);const r=box(g,0,4.15,0,7.7,1.5,6.7,roof);r.rotation.z=.0;box(g,0,.75,3.04,1.2,1.5,.08,wood);for(const xx of [-2.2,2.2]){box(g,xx,1.9,3.06,1.15,1.0,.08,glass);box(g,xx,1.9,3.12,.08,1.1,.05,wood);box(g,xx,1.9,3.12,1.2,.08,.05,wood)}}
 function tree(scene,x,z,wood,leaf){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.25,2.2,7),wood);trunk.position.y=1.1;trunk.castShadow=true;g.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05-i*.13,1),mat(0x4e6947+i*0x030302));crown.position.set((Math.random()-.5)*.4,2.4+i*.48,(Math.random()-.5)*.4);crown.castShadow=true;g.add(crown)}}
@@ -119,3 +124,69 @@ function cityBlock(scene,x,z,wall,roof,glass,metal){
  }
  box(g,0,.9,4.08,1.5,1.8,.12,mat(0x494b48));
 }
+
+function buildShelterInterior(scene,cx,cz,index){
+ const y=-8.2, concrete=mat(0x747873,.98), floor=mat(0x4d5551,.96), dark=mat(0x202725), metal=mat(0x69736e,.62), trim=mat(0xb5aa83), wood=mat(0x62503b);
+ const g=new THREE.Group();g.position.set(cx,y,cz);scene.add(g);
+ // Reinforced shell, heavy blast door, and a continuous ceiling.
+ box(g,0,-2,0,18,.32,20,floor);box(g,0,2,-10,18,8,.35,concrete);box(g,0,2,10,18,8,.35,concrete);
+ box(g,-9,2,0,.35,8,20,concrete);box(g,9,2,0,.35,8,20,concrete);box(g,0,6,0,18,.35,20,concrete);
+ box(g,0,1.9,-9.78,3.5,3.6,.12,metal);box(g,0,1.9,-9.68,3.05,3.2,.08,dark);
+ for(let x=-1.25;x<=1.25;x+=.5)box(g,x,1.9,-9.58,.045,3,.04,metal);
+ box(g,1.25,1.9,-9.45,.08,.48,.18,trim);
+ // Ceiling beams, ventilation ducts, cable trays, and wall lamps.
+ for(let x=-7;x<=7;x+=2.8)box(g,x,5.72,0,.14,.25,19,metal);
+ cylinder(g,-7.8,4.7,0,.22,.22,18,metal,16,[Math.PI/2,0,0]);
+ cylinder(g,7.8,4.65,0,.16,.16,18,metal,16,[Math.PI/2,0,0]);
+ const lamp=mat(0xffe6bd,.25,{emissive:0xffbd70,emissiveIntensity:1.8});
+ for(const x of [-5,0,5])for(const z of [-6,0,6]){
+  box(g,x,5.55,z,1.25,.12,.48,dark);box(g,x,5.46,z,1.02,.05,.3,lamp);
+  const light=new THREE.PointLight(0xffd5a0,5,9);light.position.set(x,4.5,z);g.add(light);
+ }
+ for(let z=-7;z<=7;z+=2.5)box(g,-8.65,1.2,z,.05,.05,.65,trim);
+ // Room-specific furnishing and equipment.
+ const shelf=(x,z)=>{for(const yy of [-.7,1.0])box(g,x,yy,z,2.7,.12,1.2,metal);for(const dx of [-1.25,1.25])box(g,x+dx,.15,z,.1,2,.1,metal)};
+ const crate=(x,z,color=wood)=>{box(g,x,-1.05,z,1.25,1.2,1.1,color);box(g,x,-.42,z,1.28,.06,1.13,trim)};
+ if(index===0){
+  // Command room: map table, radio desk, switchboard and situation board.
+  box(g,-2,-.8,-1,4.8,.18,2.4,wood);for(const x of [-3.9,-.1])for(const z of [-1.8,-.2])box(g,x,-1.55,z,.12,1.5,.12,metal);
+  box(g,0,1.2,9.45,7,2.5,.18,dark);for(let x=-2.5;x<=2.5;x+=1.25)box(g,x,1.2,9.3,.8,1.5,.08,mat(0x52645b));
+  for(let x=-6;x<=6;x+=1.5){box(g,x,-.5,-7,.9,1.3,.8,metal);box(g,x,.2,-6.55,.65,.25,.04,trim)}
+  shelf(6,4);crate(6,1);
+ }else if(index===1){
+  // Medical ward: beds, privacy screens, medicine cabinet and treatment trolley.
+  for(const x of [-5,0,5]){box(g,x,-1.25,-1,3.2,.18,5,mat(0x9a9d92));for(const dx of [-1.3,1.3])box(g,x+dx,-.75,-1,.1,1,.1,metal);box(g,x,-.55,-1,2.4,.08,3.5,mat(0xc2bca7));box(g,x,-.35,-2.4,1.2,.45,.12,mat(0xddd8c8))}
+  shelf(6,5);for(let x=-6;x<=6;x+=3)crate(x,7,mat(0x8c3d35));
+  box(g,6,-.9,-4,2,.15,1,metal);for(const x of [5.2,6.8])cylinder(g,x,-1.45,-4,.06,.06,1,metal);
+ }else if(index===2){
+  // Residential section: bunks, lockers, dining table and benches.
+  for(const x of [-5,5]){for(const z of [-5,2]){box(g,x,-.95,z,3.4,.16,2.2,wood);box(g,x,.15,z,3.4,.14,2.2,metal);for(const dx of [-1.5,1.5])box(g,x+dx,-.1,z,.1,2.1,.1,metal)}}
+  box(g,0,-1.1,5,4,.18,2,wood);for(const x of [-2.5,2.5])box(g,x,-1.55,5,.15,.9,.15,metal);
+  for(const x of [-7,7]){box(g,x,-.3,0,1.1,2.7,1.2,metal);box(g,x,1.1,0,.9,.08,1,trim)}
+ }else if(index===3){
+  // Stores: long shelving rows, labelled supply crates and water barrels.
+  for(const x of [-6,0,6]){shelf(x,-4);shelf(x,4);for(const z of [-6,-3,0,3,6])crate(x,z)}
+  for(const x of [-3,3])for(const z of [-6,0,6]){cylinder(g,x,-.9,z,.48,.48,1.7,metal,20);cylinder(g,x,.0,z,.42,.42,.08,dark,20)}
+ }else if(index===4){
+  // Filtration: large filter tanks, manifold pipes, valves and pressure gauges.
+  for(const x of [-5,0,5]){cylinder(g,x,.1,-3,1.05,1.05,3.8,metal,24);cylinder(g,x,2.05,-3,.82,.82,.12,trim,24);cylinder(g,x,-1.85,-3,.82,.82,.12,dark,24);for(const z of [-4,-2])cylinder(g,x,.1,z,.12,.12,3.8,trim,12)}
+  for(const z of [-7,-5,0,5,7])cylinder(g,7,2,z,.18,.18,2,metal,16,[Math.PI/2,0,0]);
+  for(const x of [-5,0,5]){cylinder(g,x,2,3,.45,.45,.18,trim,20);cylinder(g,x,2,2.85,.06,.06,.3,dark,12)}
+  box(g,-7,-.8,7,2,.15,1.5,metal);
+ }else{
+  // Power room: generator housings, control cabinets, cable runs and fuel drums.
+  for(const x of [-5,0,5]){box(g,x,-.55,-1,3.4,2.5,4,mat(0x424b49));box(g,x,.8,-1,3.1,.18,3.7,metal);for(const z of [-2,0])cylinder(g,x,-.5,z,.55,.55,2.5,metal,20,[Math.PI/2,0,0]);}
+  for(const x of [-7,7]){box(g,x,.2,6,1.5,3.8,.5,dark);for(let yy=-1;yy<=1.2;yy+=.7)box(g,x,yy,5.7,1.1,.35,.08,trim)}
+  for(const x of [-6,0,6])cylinder(g,x,-.9,7,.55,.55,1.8,metal,20);
+ }
+ // Safety stripes, floor drains, wall-mounted emergency signs and access markings.
+ for(let x=-8;x<=8;x+=1.6)box(g,x,-1.81,-8.9,1.25,.025,.04,x%3?trim:dark);
+ box(g,0,4.3,9.55,1.4,.45,.08,mat(0x8d3329));
+ box(g,0,4.3,9.48,.9,.18,.035,lamp);
+ for(const x of [-8,8]){box(g,x,-1.75,0,.12,.08,17,metal);box(g,x,3.4,0,.08,.08,17,metal)}
+}
+ bunkerEntrances.forEach(([x,z],i)=>{const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.25,0,5,.5,4,concrete);box(g,0,1.4,-1.7,3.4,2.8,.35,wall);box(g,0,2.9,-1.7,3.8,.22,.5,metal);box(g,0,.9,.9,2.2,.18,2.8,metal);for(let n=0;n<5;n++)box(g,0,.55-n*.28,1.1+n*.43,1.8,.12,.42,concrete);box(g,0,2.1,-1.48,1.6,.42,.06,stripe)});
+ // Six fully built underground shelters, each with a distinct purpose and layout.
+ const shelterNames=['КОМАНДНЫЙ ПУНКТ','МЕДБЛОК','ЖИЛОЙ СЕКТОР','СКЛАД ЗАПАСОВ','ФИЛЬТРОВАЛЬНАЯ','ЭНЕРГОУЗЕЛ'];
+ const shelterCenters=bunkerEntrances.map(([x,z])=>({x,z}));
+ shelterCenters.forEach((pos,i)=>buildShelterInterior(scene,pos.x,pos.z,i));
