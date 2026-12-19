@@ -1,0 +1,7 @@
+{
+  "appId":"com.podzemye.diggers",
+  "appName":"Подземье: Диггеры",
+  "webDir":"dist",
+  "bundledWebRuntime":false,
+  "server":{"androidScheme":"https"}
+}
