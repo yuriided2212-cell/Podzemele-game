@@ -76,7 +76,43 @@ export function createWorld(scene){
    const rear=box(mask,side*.42,.27,-.23,.09,.42,.1,rubberDark);rear.rotation.z=side*.45;
  }
  const crown=new THREE.Mesh(new THREE.TorusGeometry(.39,.045,8,24,Math.PI),rubberDark);crown.rotation.set(Math.PI/2,0,0);crown.position.set(0,.35,-.12);mask.add(crown);
- return {mask,opened:false,isNearEntrance:p=>Math.abs(p.x)<3&&p.z>13&&p.z<17.5&&p.y<3,isNearMask:p=>Math.abs(p.x-1.7)<1.7&&Math.abs(p.z-25.2)<2&&p.y<-.8,openBunker(){this.opened=true},removeMask(){scene.remove(mask)},floorAt(p){if(p.z>17&&p.z<23&&p.x>-1.6&&p.x<1.6)return -Math.max(0,(p.z-17)*.45);if(p.z>=23&&p.z<33&&p.x>-5.8&&p.x<5.8)return -3.95;return 0},isSolid(p){return Math.abs(p.x)>48||Math.abs(p.z)>48}};
+ // City expansion: apartment blocks, street grid and industrial factory.
+ const glowCity=mat(0xffe6b5,.25,{emissive:0xffbd69,emissiveIntensity:1.6});
+ const facade=mat(0x77766d),windowMat=mat(0x263e49,.22,{metalness:.25}),roofMat=mat(0x343936);
+ for(let z=-42;z<=42;z+=14){box(scene,-25,.02,z,1.1,.08,100,road);box(scene,25,.02,z,1.1,.08,100,road);for(const x of [-37,-13,13,37])cityBlock(scene,x,z,facade,roofMat,windowMat,metal)}
+ for(let z=-44;z<=44;z+=11)for(const x of [-8,8]){cylinder(scene,x,3,z,.09,.13,6,metal,10);box(scene,x,6,z,.8,.12,.35,glowCity);const l=new THREE.PointLight(0xffdca0,1.1,10);l.position.set(x,5.6,z);scene.add(l)}
+ // Large industrial plant with production hall, stacks and loading bays.
+ const factory=new THREE.Group();factory.position.set(0,0,-22);scene.add(factory);
+ box(factory,0,4,0,24,8,18,mat(0x666d6b));box(factory,0,8.2,0,24,.35,18,metal);
+ for(let x=-8;x<=8;x+=4){box(factory,x,5.5,9.12,2.4,3.8,.18,mat(0x343b3b));box(factory,x,7.5,9.25,2.1,.18,.12,stripe)}
+ for(const x of [-8,8]){cylinder(factory,x,12,-4,1.05,1.3,9,mat(0x777a76),20);cylinder(factory,x,16.7,-4,1.1,1.1,.25,dark,20)}
+ // Six distinct shelter entrances around the city.
+ const bunkerEntrances=[[-34,-31],[-34,2],[-34,34],[34,-31],[34,2],[34,34]];
+ bunkerEntrances.forEach(([x,z],i)=>{const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.25,0,5,.5,4,concrete);box(g,0,1.4,-1.7,3.4,2.8,.35,wall);box(g,0,2.9,-1.7,3.8,.22,.5,metal);box(g,0,.9,.9,2.2,.18,2.8,metal);for(let n=0;n<5;n++)box(g,0,.55-n*.28,1.1+n*.43,1.8,.12,.42,concrete);box(g,0,2.1,-1.48,1.6,.42,.06,stripe)});
+ // Vast factory shelter below the plant: central hall, side chambers, blast doors and services.
+ const bunkerY=-8.2,bc=mat(0x656c69,.98),bFloor=mat(0x454d4a,.95);
+ box(scene,0,bunkerY-2,-22,38,.35,42,bFloor);box(scene,0,bunkerY+2,-43,38,8,.45,bc);box(scene,-19,bunkerY+2,-22,.45,8,42,bc);box(scene,19,bunkerY+2,-22,.45,8,42,bc);box(scene,0,bunkerY+6,-22,38,.35,42,bc);
+ for(let x=-16;x<=16;x+=4)box(scene,x,bunkerY+5.6,-22,.18,.35,41,metal);
+ for(const z of [-35,-27,-17,-7]){box(scene,-9,bunkerY+2,z,.25,4,7,bc);box(scene,9,bunkerY+2,z,.25,4,7,bc)}
+ for(const x of [-15,-12,12,15])cylinder(scene,x,bunkerY+4,-22,.14,.14,39,metal,16,[Math.PI/2,0,0]);
+ const bunkerGlow=mat(0xffe6bd,.2,{emissive:0xffbd70,emissiveIntensity:2});
+ for(let z=-39;z<=-5;z+=8)for(const x of [-8,0,8]){box(scene,x,bunkerY+5.25,z,1.6,.12,.55,dark);box(scene,x,bunkerY+5.17,z,1.35,.05,.35,bunkerGlow);const l=new THREE.PointLight(0xffd49b,13,13);l.position.set(x,bunkerY+4.4,z);scene.add(l)}
+ // Collectible display props: GP-5, GP-7, GP-4O, Hamster mask and AI-2 medkit.
+ const loot=[];
+ const addLoot=(type,x,y,z,color)=>{const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);const face=new THREE.Mesh(new THREE.SphereGeometry(.34,20,16),mat(color,.8));face.scale.set(1,.9,.7);g.add(face);for(const sx of [-.14,.14]){const rim=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,8,20),metal);rim.position.set(sx,.1,.23);g.add(rim);const lens=new THREE.Mesh(new THREE.CircleGeometry(.08,18),mat(0x9ab4a5,.18,{metalness:.2}));lens.position.set(sx,.1,.25);g.add(lens)}cylinder(g,0,-.22,.25,.12,.15,.28,metal,16,[Math.PI/2,0,0]);loot.push({type,group:g,position:new THREE.Vector3(x,y,z),found:false})};
+ addLoot('ГП-5',-5,bunkerY,-22,0x35402f);addLoot('ГП-7',-1,bunkerY,-22,0x46523d);addLoot('ГП-4О',3,bunkerY,-22,0x5b5944);addLoot('Противогаз «Хомяк»',7,bunkerY,-22,0x303a32);
+ const med=box(scene,-10,bunkerY,-32,.75,.45,.5,mat(0x9b3029));box(scene,-10,bunkerY+.24,-32,.32,.035,.06,mat(0xf0e9d8));box(scene,-10,bunkerY+.24,-32,.06,.035,.32,mat(0xf0e9d8));loot.push({type:'Аптечка АИ-2',group:med,position:new THREE.Vector3(-10,bunkerY,-32),found:false});
+ return {mask,loot,bunkerEntrances,opened:false,isNearEntrance:p=>Math.abs(p.x)<3&&p.z>13&&p.z<17.5&&p.y<3,isNearMask:p=>Math.abs(p.x-1.7)<1.7&&Math.abs(p.z-25.2)<2&&p.y<-.8,nearLoot(p){return loot.find(item=>!item.found&&Math.hypot(p.x-item.position.x,p.y-item.position.y,p.z-item.position.z)<2.1)},collectLoot(item){item.found=true;scene.remove(item.group)},openBunker(){this.opened=true},removeMask(){scene.remove(mask)},floorAt(p){if(p.z>17&&p.z<23&&p.x>-1.6&&p.x<1.6)return -Math.max(0,(p.z-17)*.45);if(p.z>=23&&p.z<33&&p.x>-5.8&&p.x<5.8)return -3.95;if(p.z>-43&&p.z<-1&&Math.abs(p.x)<18)return -6.5;return 0},isSolid(p){return Math.abs(p.x)>48||Math.abs(p.z)>48}};
 }
 function house(scene,x,z,wall,roof,wood,glass){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,1.5,0,7,3.0,6,wall);box(g,0,3.35,0,7.5,.25,6.5,wood);const r=box(g,0,4.15,0,7.7,1.5,6.7,roof);r.rotation.z=.0;box(g,0,.75,3.04,1.2,1.5,.08,wood);for(const xx of [-2.2,2.2]){box(g,xx,1.9,3.06,1.15,1.0,.08,glass);box(g,xx,1.9,3.12,.08,1.1,.05,wood);box(g,xx,1.9,3.12,1.2,.08,.05,wood)}}
 function tree(scene,x,z,wood,leaf){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.25,2.2,7),wood);trunk.position.y=1.1;trunk.castShadow=true;g.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05-i*.13,1),mat(0x4e6947+i*0x030302));crown.position.set((Math.random()-.5)*.4,2.4+i*.48,(Math.random()-.5)*.4);crown.castShadow=true;g.add(crown)}}
+
+function cityBlock(scene,x,z,wall,roof,glass,metal){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const floors=2+Math.floor(Math.random()*3),h=floors*3.1;
+ box(g,0,h/2,0,9,h,8,wall);box(g,0,h+.18,0,9.4,.36,8.4,roof);
+ for(let y=1.5;y<h;y+=3.1)for(const side of [-1,1])for(let xx=-3;xx<=3;xx+=3){
+  box(g,xx,y,side*4.04,1.25,1.45,.08,glass);box(g,xx,y,side*4.1,.07,1.55,.05,metal);box(g,xx,y,side*4.1,1.35,.07,.05,metal);
+ }
+ box(g,0,.9,4.08,1.5,1.8,.12,mat(0x494b48));
+}
