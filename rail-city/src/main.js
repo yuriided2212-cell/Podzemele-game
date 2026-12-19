@@ -113,3 +113,104 @@ busBtn.onclick=()=>{if(!busBoarded){busBoarded=true;busBtn.textContent='Выйт
 const oldFrame=frame;
 
 const cityTransitTick=()=>{const now=performance.now();if(!window.__cityTransitLast)window.__cityTransitLast=now;const dt=Math.min(.05,(now-window.__cityTransitLast)/1000);window.__cityTransitLast=now;updateCityBus(dt);requestAnimationFrame(cityTransitTick)};requestAnimationFrame(cityTransitTick);
+
+
+/* Train spotting expansion: detailed rail infrastructure, route map and photo mode. */
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMappingExposure=1.12;
+sun.castShadow=true;
+sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;
+sun.shadow.bias=-0.00025;
+const ballast=mat(0x45413c,.98),sleeper=mat(0x554b40,.95),steel=mat(0xaeb8bb,.28),cable=mat(0x303b40,.45),signalRed=mat(0xd52b24,.35),signalGreen=mat(0x31bd70,.35),warmLamp= new THREE.MeshStandardMaterial({color:0xffe6ad,emissive:0xffb34d,emissiveIntensity:1.6});
+function cylinder(parent,x,y,z,r1,r2,h,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,10),m);o.position.set(x,y,z);parent.add(o);return o}
+// Extra parallel tracks, points and a compact RZD-inspired spotting yard.
+for(let track=-1;track<=1;track++){
+ const x=track*5.2;
+ for(let z=-250;z<80;z+=3.2){box(scene,x,.02,z,4.2,.09,1.05,sleeper)}
+ for(let side of [-1,1])box(scene,x+side*1.05,.14,-85,.13,.22,340,steel);
+}
+for(let z=-225;z<35;z+=26){
+ const mast= new THREE.Group();mast.position.set(-7,0,z);scene.add(mast);
+ cylinder(mast,0,4.3,0,.12,.16,8,mat(0x56636a,.7));
+ box(mast,1.2,8.05,0,2.7,.12,.12,steel);
+ box(mast,1.5,7.88,0,.12,.22,.12,cable);
+ box(scene,0,6.8,z,1.1,.16,.12,cable);
+}
+for(let z=-238;z<40;z+=47){
+ const sig=new THREE.Group();sig.position.set(-9,0,z);scene.add(sig);
+ cylinder(sig,0,2.1,0,.1,.1,4.2,mat(0x303a40));
+ for(let k=0;k<2;k++){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),k===0?signalRed:signalGreen);lamp.position.set(0,3.55-k*.58,.12);sig.add(lamp)}
+ box(sig,0,3.05,.06,.5,1.35,.2,mat(0x20292d));
+}
+stations.forEach((name,i)=>{
+ const z=stationZ[i];
+ // Platform canopy, columns, benches, clocks and illuminated station boards.
+ for(let side of [-1,1]){
+  const x=8+side*4.7;
+  for(let dz of [-12,0,12])box(scene,x,4.05,z+dz,.18,2.5,.18,mat(0x59666a));
+  box(scene,x,5.35,z,4.8,.18,28,mat(0x46545b));
+  box(scene,x,5.23,z,4.6,.06,27,mat(0x829096));
+ }
+ box(scene,8,3.75,z,3.2,.22,1.1,mat(0x263c48));
+ box(scene,8,4.25,z,2.9,.55,.08,mat(0x17313e));
+ box(scene,8,4.26,z-.06,2.45,.06,.035,warmLamp);
+ for(let dz of [-7,7]){box(scene,13,1.05,z+dz,2.2,.16,.55,mat(0x3e4d52));box(scene,13,1.55,z+dz,.08,.9,.08,steel)}
+});
+// Train exterior detailing: bogies, doors, destination boards, lamps and pantograph-like roof gear.
+trains.forEach((train,ti)=>{
+ train.traverse(o=>{
+  if(o.isMesh){o.castShadow=true;o.receiveShadow=true}
+ });
+ for(let n=0;n<(ti===2?5:4);n++){
+  const z=-n*13.7;
+  for(let side of [-1,1]){
+   for(let wz of [-4.7,4.7]){
+    const bogie=new THREE.Group();bogie.position.set(side*1.18,.48,z+wz);train.add(bogie);
+    box(bogie,0,0,0,.48,.22,1.7,mat(0x252b2e));
+    for(let dz of [-.58,.58]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.22,16),mat(0x161b1d));wheel.rotation.z=Math.PI/2;wheel.position.z=dz;bogie.add(wheel)}
+   }
+   for(let dz of [-2.2,2.2]){
+    box(train,side*1.825,2.15,z+dz,.035,1.6,.11,mat(0x4b5559));
+    box(train,side*1.84,1.25,z+dz,.04,.48,.12,mat(0xd9d8c8));
+   }
+  }
+  box(train,0,3.57,z,1.15,.12,2.2,mat(0x48555a));
+ }
+ if(ti<2){
+  const pant=new THREE.Group();pant.position.set(0,3.65,-13);train.add(pant);
+  for(let x of [-.75,.75])box(pant,x,.35,0,.09,.7,.09,steel);
+  box(pant,0,.72,0,1.7,.08,.09,steel);box(pant,0,1.05,0,.09,.7,.09,steel);
+ }
+});
+// Soft station lighting and recognizable platform furniture.
+for(let z of [5,-48,-101,-154,-207,-260]){
+ for(let dz of [-13,13]){
+  const lamp=new THREE.PointLight(0xffdba0,1.1,15);lamp.position.set(8,4.8,z+dz);scene.add(lamp);
+ }
+}
+// On-screen RZD-inspired route map. Schematic, not a navigational track database.
+const mapBtn=document.createElement('button');mapBtn.textContent='Карта путей';document.body.appendChild(mapBtn);
+Object.assign(mapBtn.style,{position:'absolute',left:'12px',top:'112px',zIndex:'9',padding:'11px 14px',border:'1px solid #ffffff55',borderRadius:'11px',background:'#142b3beF',color:'white',fontWeight:'800'});
+const mapPanel=document.createElement('div');mapPanel.style.cssText='display:none;position:absolute;z-index:12;left:12px;top:158px;width:min(330px,calc(100vw - 24px));padding:12px;background:#101d27f2;border:1px solid #ffffff55;border-radius:14px;color:#fff;font:13px system-ui;max-height:65vh;overflow:auto';
+mapPanel.innerHTML='<b style="color:#ffd27c">СХЕМА РЖД · УЧЕБНЫЙ МАКЕТ</b><div style="color:#bdcbd3;margin:4px 0 8px">Вымышленная сеть для споттинга, не точная карта реальных путей</div><canvas id="railMap" width="300" height="360" style="width:100%;height:auto;background:#182b36;border-radius:9px"></canvas><div id="mapLegend" style="padding-top:7px;color:#d4e0e5">Выбери станцию на схеме</div>';
+document.body.appendChild(mapPanel);
+mapBtn.onclick=()=>{mapPanel.style.display=mapPanel.style.display==='block'?'none':'block';drawRailMap()};
+function drawRailMap(){
+ const cv=document.querySelector('#railMap');if(!cv)return;const ctx=cv.getContext('2d');ctx.clearRect(0,0,300,360);
+ ctx.strokeStyle='#87959b';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(150,18);ctx.lineTo(150,342);ctx.stroke();
+ ctx.strokeStyle='#d2a65e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(150,170);ctx.lineTo(48,115);ctx.lineTo(48,35);ctx.moveTo(150,225);ctx.lineTo(252,285);ctx.lineTo(252,340);ctx.stroke();
+ const pts=[['Центральная',150,25],['Сосновая',150,83],['Заводская',150,141],['Речная',150,199],['Лесная',150,257],['Пригородная',150,335]];
+ pts.forEach((p,i)=>{ctx.fillStyle='#ffd27c';ctx.beginPath();ctx.arc(p[1],p[2],7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='12px system-ui';ctx.fillText(p[0],p[1]+13,p[2]+4)});
+ ctx.fillStyle='#79c9e8';ctx.beginPath();ctx.arc(150,Math.max(25,Math.min(335,25+(8-player.z)*1.12)),5,0,Math.PI*2);ctx.fill();
+ document.querySelector('#mapLegend').textContent='Голубая точка — твоё положение. Жёлтые точки — станции.';
+}
+const spotBtn=document.createElement('button');spotBtn.textContent='Режим споттера';document.body.appendChild(spotBtn);
+Object.assign(spotBtn.style,{position:'absolute',right:'22px',bottom:'158px',zIndex:'8',padding:'12px 14px',border:'0',borderRadius:'12px',background:'#315b79',color:'white',fontWeight:'800'});
+const spotHud=document.createElement('div');spotHud.style.cssText='display:none;position:absolute;left:50%;top:20%;transform:translateX(-50%);z-index:8;padding:8px 14px;border:1px solid #ffffff88;border-radius:10px;background:#101820c9;color:#fff;font:700 14px system-ui;pointer-events:none';spotHud.textContent='СПОТТИНГ · наблюдение за составами';document.body.appendChild(spotHud);
+let spotting=false,photos=0;
+spotBtn.onclick=()=>{spotting=!spotting;spotHud.style.display=spotting?'block':'none';spotBtn.textContent=spotting?'Выйти из споттинга':'Режим споттера';};
+const shutter=document.createElement('button');shutter.textContent='Снимок состава';document.body.appendChild(shutter);
+Object.assign(shutter.style,{display:'none',position:'absolute',right:'22px',bottom:'218px',zIndex:'8',padding:'12px 14px',border:'0',borderRadius:'12px',background:'#f0d18a',color:'#1b252a',fontWeight:'800'});
+spotBtn.addEventListener('click',()=>shutter.style.display=spotting?'block':'none');
+shutter.onclick=()=>{photos++;spotHud.textContent='СНИМОК №'+photos+' · '+trainTypes[activeTrain].name;};
