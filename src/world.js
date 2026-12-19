@@ -87,7 +87,7 @@ export function createWorld(scene){
  for(let x=-8;x<=8;x+=4){box(factory,x,5.5,9.12,2.4,3.8,.18,mat(0x343b3b));box(factory,x,7.5,9.25,2.1,.18,.12,stripe)}
  for(const x of [-8,8]){cylinder(factory,x,12,-4,1.05,1.3,9,mat(0x777a76),20);cylinder(factory,x,16.7,-4,1.1,1.1,.25,dark,20)}
  // Broad stairwell descends from the factory yard into the underground complex.
- box(scene,0,-1.2,-6,5,.3,5,concrete);box(scene,-2.5,-3,-13,.25,6,16,bc);box(scene,2.5,-3,-13,.25,6,16,bc);
+ box(scene,0,-1.2,-6,5,.3,5,concrete);box(scene,-2.5,-3,-13,.25,6,16,concrete);box(scene,2.5,-3,-13,.25,6,16,concrete);
  for(let i=0;i<16;i++){const z=-6.5-i*.88,y=-.2-i*.31;box(scene,0,y,z,3.8,.18,.82,concrete)}
  // Six distinct shelter entrances around the city.
  const bunkerEntrances=[[-34,-31],[-34,2],[-34,34],[34,-31],[34,2],[34,34]];
