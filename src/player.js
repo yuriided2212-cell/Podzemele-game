@@ -1,0 +1,8 @@
+import * as THREE from 'three';
+export class Player{
+ constructor(camera,world){this.camera=camera;this.world=world;this.position=new THREE.Vector3(0,1.7,8);this.velocity=new THREE.Vector3();this.yaw=0;this.pitch=0;this.hp=100;this.grounded=true;this.fallStart=null;camera.position.copy(this.position)}
+ look(dx,dy){this.yaw-=dx*.0022;this.pitch=THREE.MathUtils.clamp(this.pitch-dy*.0022,-1.45,1.45)}
+ jump(){if(this.grounded){this.velocity.y=5;this.grounded=false}}
+ update(dt,forward,strafe){const v=new THREE.Vector3(strafe,0,-forward);if(v.lengthSq()>1)v.normalize();v.applyAxisAngle(new THREE.Vector3(0,1,0),this.yaw);const speed=3.8;this.position.x+=v.x*speed*dt;this.position.z+=v.z*speed*dt;this.velocity.y-=17*dt;this.position.y+=this.velocity.y*dt;const floor=this.world.floorAt(this.position)+1.7;if(this.position.y<=floor){if(!this.grounded&&this.fallStart!==null){const drop=this.fallStart-floor;if(drop>3)this.hp=Math.max(0,this.hp-Math.round((drop-2)*12))}this.position.y=floor;this.velocity.y=0;this.grounded=true;this.fallStart=null}else if(this.grounded===false&&this.fallStart===null){this.fallStart=this.position.y}this.grounded=this.position.y<=floor+.001;if(this.world.isSolid(this.position)){this.position.x=THREE.MathUtils.clamp(this.position.x,-47,47);this.position.z=THREE.MathUtils.clamp(this.position.z,-47,47)}this.camera.position.copy(this.position);this.camera.rotation.order='YXZ';this.camera.rotation.y=this.yaw;this.camera.rotation.x=this.pitch}
+ respawn(){this.position.set(0,1.7,8);this.velocity.set(0,0,0);this.hp=100;this.grounded=true;this.fallStart=null}
+}
