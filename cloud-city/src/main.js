@@ -38,7 +38,7 @@ const device=new THREE.Group(); hand.add(device); device.position.set(.04,.04,-.
 const body=new THREE.Mesh(new THREE.BoxGeometry(.13,.5,.1),M(0x28343d,.25,.6)); body.rotation.z=-.12; device.add(body);
 const tip=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.18,12),M(0xaaaeb1,.3,.7)); tip.position.y=.32; device.add(tip);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(.07,.012,8,18),M(0xd6ad64,.25,.7)); ring.position.y=.18; device.add(ring);
-const devices=[['cig','Сигарета',0xbba68c,0x3c3934],['pod','Pod',0x253f58,0x56b9c9],['box','Box-mod',0x30363c,0xc18a54],['pen','Vape pen',0x596a76,0x89c7cc],['hookah','Кальян',0x55464a,0xd1a66b]];
+const devices=[['cig','Сигарета',0xbba68c,0x3c3934],['pod','Pod',0x253f58,0x56b9c9],['box','Box-mod',0x30363c,0xc18a54],['pen','Vape pen',0x596a76,0x89c7cc],['hookah','Кальян',0x55464a,0xd1a66b],['slim','Slim',0x8c6b56,0xe3c28a],['neon','Neon Pod',0x243b52,0x5be0d5],['mini','Mini Mod',0x777b83,0xc0a1e8]];
 let selected=0; function setDevice(i){selected=i;body.material=M(devices[i][2],.28,.45);tip.material=M(devices[i][3],.3,.55);document.querySelectorAll('[data-device]').forEach((b,j)=>b.classList.toggle('active',j===i));document.querySelector('#notice').textContent='Выбрано устройство: '+devices[i][1]}
 document.querySelectorAll('[data-device]').forEach((b,i)=>b.onclick=()=>setDevice(i));
 
@@ -52,9 +52,18 @@ taskBtn.onclick=()=>{if(!activeTask){let nearest=null,dist=1e9;for(const n of np
 
 // Puff particles: turbulent, layered clouds; intensity controls count, scale and lifetime.
 const puffGroup=new THREE.Group();camera.add(puffGroup);const particles=[];
-let power=0,held=false,view=false,walk={x:0,z:0};
-function emit(){const n=Math.max(1,Math.round(power/9));for(let i=0;i<n;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(1,9,8),new THREE.MeshStandardMaterial({color:[0xe6edf0,0xd7e2e8,0xc7d2d8][Math.floor(Math.random()*3)],transparent:true,opacity:.2,roughness:1,depthWrite:false}));const s=.035+Math.random()*.06;p.scale.setScalar(s);p.position.set(.48+(Math.random()-.5)*.07,-.12,-1.02);p.userData={v:new THREE.Vector3((Math.random()-.5)*.3,.35+Math.random()*.55,-.5-Math.random()*.45),life:0,max:1.8+Math.random()*1.8,base:s,phase:Math.random()*6};puffGroup.add(p);particles.push(p)}}
+let power=0,held=false,view=false,walk={x:0,z:0},windX=.18,smokeColor=0xe6edf0,smokeShape='cloud',skinIndex=0,sleeveIndex=0;
+function emit(){const n=Math.max(1,Math.round(power/9));for(let i=0;i<n;i++){const geo=smokeShape==='ring'?new THREE.TorusGeometry(.45,.16,6,12):smokeShape==='puff'?new THREE.IcosahedronGeometry(.65,1):new THREE.SphereGeometry(1,9,8);const p=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:smokeColor,transparent:true,opacity:.2,roughness:1,depthWrite:false}));const s=.035+Math.random()*.06;p.scale.setScalar(s);p.position.set(.48+(Math.random()-.5)*.07,-.12,-1.02);p.userData={v:new THREE.Vector3((Math.random()-.5)*.3,.35+Math.random()*.55,-.5-Math.random()*.45),life:0,max:1.8+Math.random()*1.8,base:s,phase:Math.random()*6};puffGroup.add(p);particles.push(p)}}
 const puffBtn=document.querySelector('#puff');puffBtn.addEventListener('pointerdown',e=>{e.preventDefault();puffBtn.setPointerCapture(e.pointerId);held=true});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>puffBtn.addEventListener(ev,()=>held=false));
+document.querySelector('#inventoryToggle').onclick=()=>document.querySelector('#inventoryPanel').classList.toggle('open');
+document.querySelectorAll('[data-item]').forEach((b,i)=>b.onclick=()=>{setDevice(i);document.querySelector('#inventoryPanel').classList.remove('open')});
+const skinColors=[0xc79570,0xe0b28c,0x8b5e45,0xd9c1a0],sleeveColors=[0x34495a,0x273b2f,0x5a3540,0x30343a];
+document.querySelector('#skinButton').onclick=()=>{skinIndex=(skinIndex+1)%4;palm.material=M(skinColors[skinIndex]);};
+document.querySelector('#clothesButton').onclick=()=>{sleeveIndex=(sleeveIndex+1)%4;sleeve.material=M(sleeveColors[sleeveIndex]);};
+document.querySelectorAll('[data-smoke]').forEach(b=>b.onclick=()=>{smokeColor=Number(b.dataset.smoke);document.querySelectorAll('[data-smoke]').forEach(x=>x.classList.toggle('active',x===b))});
+document.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{smokeShape=b.dataset.shape;document.querySelectorAll('[data-shape]').forEach(x=>x.classList.toggle('active',x===b))});
+document.querySelector('#wind').addEventListener('input',e=>{windX=Number(e.target.value)/100;document.querySelector('#windValue').textContent=Math.round(windX*100)+'%'});
+
 let yaw=0,pitch=0,drag=null;
 renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientY>innerHeight-205)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};renderer.domElement.setPointerCapture(e.pointerId)});
 renderer.domElement.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;yaw-=dx*.0035;pitch=Math.max(-.55,Math.min(.5,pitch+dy*.0028));drag.x=e.clientX;drag.y=e.clientY});
@@ -82,7 +91,7 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min(.04,(now-
  rainGroup.visible=weather==='rain';if(weather==='rain')rainGroup.children.forEach(l=>{l.position.y-=dt*12;if(l.position.y<0)l.position.y=22});
  for(const n of npcs)n.group.position.y=Math.sin(clock*2+n.data.x)*.025;
  if(activeTask&&Math.hypot(camera.position.x-activeTask.tx,camera.position.z-activeTask.tz)<7){document.querySelector('#notice').textContent='Цель достигнута — нажми «Сдать задание»';taskBtn.textContent='СДАТЬ ЗАДАНИЕ'}
- for(let i=particles.length-1;i>=0;i--){const p=particles[i],u=p.userData;u.life+=dt;u.v.x+=Math.sin(clock*2+u.phase)*dt*.12;p.position.addScaledVector(u.v,dt);u.v.multiplyScalar(.986);const k=u.life/u.max;p.scale.setScalar(u.base*(1+k*(8+power/18)));p.material.opacity=.23*(1-k);if(k>=1){puffGroup.remove(p);p.material.dispose();p.geometry.dispose();particles.splice(i,1)}}
+ for(let i=particles.length-1;i>=0;i--){const p=particles[i],u=p.userData;u.life+=dt;u.v.x+=Math.sin(clock*2+u.phase)*dt*.12+windX*dt*1.8;p.position.addScaledVector(u.v,dt);u.v.multiplyScalar(.986);const k=u.life/u.max;p.scale.setScalar(u.base*(1+k*(8+power/18)));p.material.opacity=.23*(1-k);if(k>=1){puffGroup.remove(p);p.material.dispose();p.geometry.dispose();particles.splice(i,1)}}
  document.querySelector('#particles').textContent=particles.length;renderer.render(scene,camera)}
 requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
