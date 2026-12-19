@@ -1,0 +1,42 @@
+name: Build Cloud City APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'cloud-city/**'
+      - '.github/workflows/cloud-city-apk.yml'
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install dependencies
+        working-directory: cloud-city
+        run: npm install
+      - name: Build web game
+        working-directory: cloud-city
+        run: npm run build
+      - name: Add Android platform
+        working-directory: cloud-city
+        run: npx cap add android
+      - name: Sync Android project
+        working-directory: cloud-city
+        run: npx cap sync android
+      - name: Build debug APK
+        working-directory: cloud-city/android
+        run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloud-city-debug-apk
+          path: cloud-city/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
