@@ -11,16 +11,65 @@ box(scene,-3,-.05,-85,.25,.25,340,rail);box(scene,3,-.05,-85,.25,.25,340,rail);
 const stations=['Центральная','Сосновая','Заводская','Речная','Лесная','Пригородная'];const stationZ=[5,-48,-101,-154,-207,-260];
 stations.forEach((s,i)=>{const z=stationZ[i];box(scene,8,1.1,z,13,2.2,34,concrete);box(scene,8,2.3,z,14,.25,35,mat(0x343e48));for(let k=-1;k<=1;k++){box(scene,8,1.2,z+k*9,12,.12,.3,mat(0xd2bd82))}box(scene,8,3,z,8,.12,1,mat(0xf5dfaa));for(let x of [5,11]){box(scene,x,3,z, .12,2,.12,mat(0x35424b))}for(let j=0;j<4;j++)box(scene,20+j*7,4+Math.random()*5,z-15,7,9+Math.random()*8,8,mat([0x777b79,0x8a786a,0x647783][j%3]))});
 for(let i=0;i<32;i++){const z=-i*9-12,x=(i%2?1:-1)*(18+Math.random()*30);const h=6+Math.random()*16;box(scene,x,h/2,z,8,h,8,mat([0x85877d,0x7b8588,0x8d7565][i%3]));}
-const train=new THREE.Group();scene.add(train);box(train,0,1.8,0,3.8,3.2,18,red);box(train,0,3.45,0,3.5,.18,17,mat(0xd9d8cd));box(train,0,2.5,0,3.86,.55,17,mat(0xd8d5c7));for(let z=-7;z<=7;z+=3.5){box(train,-1.94,2.3,z,.06,1.15,2.2,glass);box(train,1.94,2.3,z,.06,1.15,2.2,glass)}for(let x of [-1.35,1.35])for(let z of [-6,6]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.22,16),mat(0x202326));w.rotation.z=Math.PI/2;w.position.set(x,.55,z);train.add(w)}
+const trainTypes=[
+ {name:'ЭП2ДН',base:0xb8c3c6,band:0x1870a5,front:0x26343b,style:'commuter'},
+ {name:'ЭДМ4N',base:0xf0eee4,band:0x1b8c68,front:0x263b36,style:'commuter'},
+ {name:'Сапсан',base:0xe9ecee,band:0x1767a8,front:0x174e7a,style:'highspeed'},
+ {name:'Ласточка',base:0xe5e8e8,band:0x263e50,front:0x202c38,style:'highspeed'}
+];
+function makeTrain(type){
+ const spec=trainTypes[type],g=new THREE.Group(),body=mat(spec.base,.48),stripe=mat(spec.band,.42),dark=mat(spec.front,.32),window=mat(0x142d3b,.18),roof=mat(0xb9c0c1,.65),wheel=mat(0x171b1e,.8);
+ const carCount=type===2?5:4,carLen=13.2,spacing=13.7;
+ for(let n=0;n<carCount;n++){
+  const z=-n*spacing;
+  const car=new THREE.Group();car.position.z=z;g.add(car);
+  box(car,0,1.9,0,3.55,2.9,carLen,body);
+  box(car,0,3.39,0,3.48,.18,carLen-.25,roof);
+  box(car,0,1.62,0,3.59,.34,carLen-.15,stripe);
+  for(let side of [-1,1]){
+   for(let k=-5;k<=5;k+=2){
+    box(car,side*1.79,2.48,k, .055,.92,1.42,window);
+    box(car,side*1.82,2.48,k,.025,.08,1.48,mat(0x6d8993,.35));
+   }
+   box(car,side*1.8,1.05,0,.07,.28,carLen-.9,dark);
+  }
+  for(let wz of [-4.6,4.6])for(let side of [-1,1]){
+   const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.2,16),wheel);w.rotation.z=Math.PI/2;w.position.set(side*1.48,.55,wz);car.add(w);
+  }
+  if(n===0||n===carCount-1){
+   const front=n===0?1:-1;
+   // Cab and sloped nose distinguish the leading end of each train family.
+   if(n===0){
+    if(spec.style==='highspeed'){
+     const nose=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),dark);nose.scale.set(1.72,1.18,2.35);nose.position.set(0,1.75,front*6.05);car.add(nose);
+     box(car,0,2.52,5.25,2.7,.66,1.2,window);
+     box(car,0,1.03,6.45,2.8,.16,.3,stripe);
+     for(let side of [-1,1])box(car,side*1.3,1.55,6.45,.16,.22,.12,mat(0xf5e7c2));
+    }else{
+     box(car,0,2.1,6.25,3.3,2.1,1.5,dark);
+     box(car,0,2.68,6.22,2.25,.78,.12,window);
+     box(car,0,1.16,6.98,2.7,.18,.12,mat(0xf1dfb1));
+     box(car,0,1.46,6.99,2.9,.18,.12,stripe);
+    }
+   }
+   box(car,0,1.5,front*6.9,1.1,.12,.12,mat(0xe4e5d9));
+  }
+ }
+ // Gangways and couplers between coaches.
+ for(let n=0;n<carCount-1;n++)box(g,0,1.75,-(n+.5)*spacing,.9,1.8,.55,mat(0x303638));
+ return g;
+}
+const trains=trainTypes.map((_,i)=>makeTrain(i));trains.forEach(t=>{scene.add(t);t.visible=false});
+let activeTrain=0;trains[0].visible=true;const train=trains[0];
 function person(x,z,color){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const body=box(g,0,1,0,.55,1,.35,mat(color));const head=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),mat(0xd0a47d));head.position.y=1.72;g.add(head);return g}
 const npc=[];for(let i=0;i<18;i++)npc.push(person((Math.random()-.5)*12,Math.random()*260-260,i%4===0?0x344c6a:0x687a63));const guard=person(13,5,0x253d55);
-const player={x:0,z:8,yaw:0,pitch:0};let stick={x:0,y:0},drag=null,ride=false,trainZ=35,speed=0,stationIndex=0,elapsed=0;
+const player={x:0,z:8,yaw:0,pitch:0};let stick={x:0,y:0},drag=null,ride=false,trainZ=35,speed=0,stationIndex=0,elapsed=0,activeTrain=0;
 const stickEl=document.querySelector('#stick');stickEl.addEventListener('pointerdown',e=>{stickEl.setPointerCapture(e.pointerId);drag='move';moveStick(e)});stickEl.addEventListener('pointermove',e=>{if(drag==='move')moveStick(e)});stickEl.addEventListener('pointerup',()=>{drag=null;stick={x:0,y:0};stickEl.querySelector('i').style.transform='translate(0,0)'});
 function moveStick(e){const r=stickEl.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),k=Math.min(1,50/Math.max(1,len));stick={x:dx*k/50,y:dy*k/50};stickEl.querySelector('i').style.transform=`translate(${stick.x*40}px,${stick.y*40}px)`}
 const look=document.querySelector('#look');look.addEventListener('pointerdown',e=>{look.setPointerCapture(e.pointerId);drag='look';look.last=[e.clientX,e.clientY]});look.addEventListener('pointermove',e=>{if(drag==='look'){player.yaw-=(e.clientX-look.last[0])*.006;player.pitch=THREE.MathUtils.clamp(player.pitch-(e.clientY-look.last[1])*.004,-.55,.55);look.last=[e.clientX,e.clientY]}});look.addEventListener('pointerup',()=>drag=null);
-document.querySelector('#action').onclick=()=>{if(!ride&&Math.abs(player.z-trainZ)<17){ride=true;document.querySelector('#action').textContent='Выйти на платформу'}else if(ride){ride=false;document.querySelector('#action').textContent='Войти в вагон'}};
-function update(dt){elapsed+=dt;const cycle=(elapsed%58);speed=cycle<8?0:cycle<14?Math.min(11,(cycle-8)*1.8):cycle<42?11:Math.max(0,11-(cycle-42)*1.8);trainZ=35-(elapsed*7.5%318);train.position.set(0,0,trainZ);if(trainZ<-245)train.position.z=35;const target=stationZ[stationIndex];if(Math.abs(trainZ-target)<2&&speed<.5){document.querySelector('#station').textContent='Поезд на станции: '+stations[stationIndex];stationIndex=(stationIndex+1)%6}else if(speed>1)document.querySelector('#station').textContent='Поезд движется по маршруту';document.querySelector('#task').textContent='Скорость поезда: '+Math.round(speed*7)+' км/ч · Маршрут: 6 станций';
-if(!ride){player.yaw+=stick.x*dt*1.6;player.z+=stick.y*dt*5;player.x+=stick.x*dt*2;player.z=THREE.MathUtils.clamp(player.z,-275,25);camera.position.set(player.x,2,player.z);camera.rotation.order='YXZ';camera.rotation.set(player.pitch,player.yaw,0)}else{camera.position.set(0,3.2,train.position.z+1);camera.lookAt(0,2,train.position.z-15)}
+document.querySelector('#action').onclick=()=>{if(!ride&&Math.abs(player.z-trainZ)<32){ride=true;document.querySelector('#action').textContent='Выйти на платформу'}else if(ride){ride=false;document.querySelector('#action').textContent='Войти в вагон'}};
+function update(dt){elapsed+=dt;const cycle=(elapsed%72);const nextTrain=Math.floor(elapsed/72)%4;if(nextTrain!==activeTrain){trains[activeTrain].visible=false;activeTrain=nextTrain;trains[activeTrain].visible=true;}const liveTrain=trains[activeTrain];speed=cycle<8?0:cycle<14?Math.min(11,(cycle-8)*1.8):cycle<42?11:Math.max(0,11-(cycle-42)*1.8);trainZ=35-(elapsed*7.5%318);liveTrain.position.set(0,0,trainZ);if(trainZ<-245)liveTrain.position.z=35;const target=stationZ[stationIndex];if(Math.abs(trainZ-target)<2&&speed<.5){document.querySelector('#station').textContent='Поезд на станции: '+stations[stationIndex];stationIndex=(stationIndex+1)%6}else if(speed>1)document.querySelector('#station').textContent='Поезд движется по маршруту';document.querySelector('#task').textContent=trainTypes[activeTrain].name+' · Скорость: '+Math.round(speed*7)+' км/ч · Маршрут: 6 станций';
+if(!ride){player.yaw+=stick.x*dt*1.6;player.z+=stick.y*dt*5;player.x+=stick.x*dt*2;player.z=THREE.MathUtils.clamp(player.z,-275,25);camera.position.set(player.x,2,player.z);camera.rotation.order='YXZ';camera.rotation.set(player.pitch,player.yaw,0)}else{camera.position.set(0,3.2,liveTrain.position.z+1);camera.lookAt(0,2,liveTrain.position.z-15)}
 npc.forEach((n,i)=>{n.position.x+=Math.sin(elapsed*.3+i)*dt*.18});}
 let last=0;function frame(t){requestAnimationFrame(frame);const dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);renderer.render(scene,camera)}requestAnimationFrame(frame);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight)});
