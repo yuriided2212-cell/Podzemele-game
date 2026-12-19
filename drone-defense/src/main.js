@@ -17,15 +17,35 @@ for(let x of [-.48,.48]){const leg=box(turret,x,-.1,.15,.13,1.3,.13,metal);leg.r
 const ammoBox=box(turret,.65,.6,.25,.42,.55,.65,green);
 const drones=[];const droneMat=mat(0x303b39,.48),rotorMat=mat(0x161e20,.35);
 function makeDrone(){
- const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),droneMat));
- box(g,0,.05,0,1.6,.18,.38,droneMat);
- for(const x of [-1,1])for(const z of [-.8,.8]){
-  const arm=box(g,x*.72,0,z*.72,.12,.1,1.15,metal);arm.rotation.y=x*z*.45;
-  const mast=new THREE.Group();mast.position.set(x*.95,.12,z*.95);g.add(mast);
-  const rotor=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.045,16),rotorMat);mast.add(rotor);mast.userData.rotor=rotor;g.userData.masts??=[];g.userData.masts.push(mast);
+ const g=new THREE.Group();
+ const shell=mat(0x59614d,.72),edge=mat(0x252c29,.42),carbon=mat(0x171d1b,.38),lens= new THREE.MeshPhysicalMaterial({color:0x101e27,metalness:.55,roughness:.12,clearcoat:1}),rubber=mat(0x171a18);
+ // Compact industrial quadcopter body with softly rounded shell panels
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,5,12),shell);body.rotation.x=Math.PI/2;body.castShadow=true;g.add(body);
+ const top= new THREE.Mesh(new THREE.BoxGeometry(.52,.16,.7),edge);top.position.y=.23;top.castShadow=true;g.add(top);
+ const nose=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),shell);nose.position.set(0,-.02,.52);nose.scale.set(1,.72,.82);g.add(nose);
+ // Four reinforced arms and motor pods
+ g.userData.masts=[];
+ for(const x of [-1,1])for(const z of [-1,1]){
+  const arm=new THREE.Mesh(new THREE.CylinderGeometry(.075,.095,.95,10),carbon);arm.position.set(x*.57,.02,z*.57);arm.rotation.z=x*.72;arm.rotation.x=z*.72;arm.castShadow=true;g.add(arm);
+  const pod=new THREE.Mesh(new THREE.CylinderGeometry(.19,.17,.16,16),edge);pod.position.set(x*.98,.12,z*.98);pod.castShadow=true;g.add(pod);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.08,16),shell);cap.position.set(x*.98,.24,z*.98);g.add(cap);
+  const mast=new THREE.Group();mast.position.set(x*.98,.3,z*.98);g.add(mast);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.07,12),carbon);mast.add(hub);
+  const blades=new THREE.Group();mast.add(blades);
+  for(let k=0;k<2;k++){const blade=new THREE.Mesh(new THREE.BoxGeometry(.62,.018,.075),carbon);blade.position.x=k===0?.31:-.31;blade.rotation.y=k===0?-.08:.08;blades.add(blade)}
+  mast.userData.rotor=blades;g.userData.masts.push(mast);
+  // Landing legs
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.43,8),edge);leg.position.set(x*.66,-.32,z*.55);leg.rotation.z=x*.18;g.add(leg);
+  const foot=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.055,10),rubber);foot.position.set(x*.66,-.54,z*.55);g.add(foot);
  }
- const eye=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),orange);eye.position.set(0,-.2,.5);g.add(eye);
- g.userData.hp=1;g.userData.speed=3+Math.random()*1.8;g.userData.phase=Math.random()*6;scene.add(g);drones.push(g);return g;
+ // Front camera pod and dark glass lens
+ const cameraPod=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),edge);cameraPod.position.set(0,-.2,.56);g.add(cameraPod);
+ const cameraLens=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12),lens);cameraLens.position.set(0,-.2,.69);g.add(cameraLens);
+ // Small navigation lights and panel seams
+ for(const x of [-1,1]){const led=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),mat(x<0?0xe34c38:0x48a8d7,.25));led.position.set(x*1.03,.12,.98);g.add(led)}
+ const seam=new THREE.Mesh(new THREE.BoxGeometry(.035,.012,.48),edge);seam.position.set(0,.315,0);g.add(seam);
+ g.userData.hp=1;g.userData.speed=3+Math.random()*1.8;g.userData.phase=Math.random()*6;
+ const scale=.8+Math.random()*.32;g.scale.setScalar(scale);scene.add(g);drones.push(g);return g;
 }
 let score=0,health=100,ammo=30,reserve=180,wave=1,spawnTimer=1,fireCooldown=0,reloading=false,gameOver=false,paused=false,elapsed=0;
 const status=document.querySelector('#status'),scoreEl=document.querySelector('#score'),hint=document.querySelector('#hint');
