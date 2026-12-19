@@ -1,0 +1,42 @@
+name: Build Kama Fishing APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'kama-fishing/**'
+      - '.github/workflows/kama-fishing-apk.yml'
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install dependencies
+        working-directory: kama-fishing
+        run: npm install
+      - name: Build web game
+        working-directory: kama-fishing
+        run: npm run build
+      - name: Add Android platform
+        working-directory: kama-fishing
+        run: npx cap add android
+      - name: Sync Android project
+        working-directory: kama-fishing
+        run: npx cap sync android
+      - name: Build debug APK
+        working-directory: kama-fishing/android
+        run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kama-fishing-debug-apk
+          path: kama-fishing/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
