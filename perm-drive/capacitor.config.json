@@ -1,0 +1,6 @@
+{
+  "appId": "com.permdrive.game",
+  "appName": "Perm Drive",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
