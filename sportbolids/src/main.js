@@ -51,13 +51,51 @@ const world=new THREE.Group();scene.add(world);let trafficCars=[],rainDrops=[];
 function clearWorld(){while(world.children.length)world.remove(world.children[0]);trafficCars.forEach(c=>scene.remove(c));trafficCars=[]}
 function box(p,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
 function buildWorld(){clearWorld();const grass=mat(0x557a4d),road=mat(0x343a40,.92),line=mat(0xe5e1c8),side=mat(0x85877f);box(world,0,-.7,-110,240,1,440,grass);
-if(mapType==='track'){box(world,0,-.08,-1100,24,.22,2200,road);for(let x of [-10.8,10.8])box(world,x,.02,-1100,.28,.04,2200,line);for(let z=-2200;z<80;z+=8)box(world,0,.045,z,.18,.025,3,line);for(let s of [-1,1]){box(world,s*17,-.05,-1100,5,.3,2200,side);box(world,s*14,.55,-1100,.22,1.1,2200,mat(0xb9c0c2,.32,.7));for(let z=-2200;z<50;z+=30){box(world,s*27,1.4,z,10,2,2,mat(0x9d302a));box(world,s*37,.3,z,3,.6,3,mat(0x777d7d))}for(let z=-2200;z<50;z+=22){box(world,s*15,.8,z,.16,1.6,.16,mat(0x858f91,.3,.7));box(world,s*15,1.6,z,.16,.12,.16,mat(0xd9e1e2,.3,.6))}}// Открытая загородная трасса: редкие деревья, поля и деревни вдоль обочин
-const fieldMat=mat(0x78935b),trunkMat=mat(0x594431),leafMat=mat(0x416b3d),roofMat=mat(0x713e32),wallMats=[mat(0xd8c9a8),mat(0xb9c2b1),mat(0xd6d0c0)];
+if(mapType==='track'){box(world,0,-.08,-1100,24,.22,2200,road);for(let x of [-10.8,10.8])box(world,x,.02,-1100,.28,.04,2200,line);for(let z=-2200;z<80;z+=8)box(world,0,.045,z,.18,.025,3,line);for(let s of [-1,1]){box(world,s*17,-.05,-1100,5,.3,2200,side);box(world,s*14,.55,-1100,.22,1.1,2200,mat(0xb9c0c2,.32,.7));for(let z=-2200;z<50;z+=30){box(world,s*27,1.4,z,10,2,2,mat(0x9d302a));box(world,s*37,.3,z,3,.6,3,mat(0x777d7d))}for(let z=-2200;z<50;z+=22){box(world,s*15,.8,z,.16,1.6,.16,mat(0x858f91,.3,.7));box(world,s*15,1.6,z,.16,.12,.16,mat(0xd9e1e2,.3,.6))}}// Полноценная загородная трасса: густой смешанный лес, поля и несколько деревень
+const fieldMat=mat(0x68884a),forestFloor=mat(0x345637),trunkMat=mat(0x55402d),leafDark=mat(0x244d31),leafMid=mat(0x356b3b),leafLight=mat(0x527f43),roofMat=mat(0x713d31),roofBlue=mat(0x465b63),wallMats=[mat(0xd8c9a8),mat(0xb9c2b1),mat(0xd6d0c0),mat(0xc9ad87)],windowMat=mat(0x547783,.22,.25),woodMat=mat(0x76583a),roadVillage=mat(0x555a52);
 for(let sideSign of [-1,1]){
- box(world,sideSign*75,-.12,-1100,105,.12,2200,fieldMat);
- for(let n=0;n<34;n++){const z=-n*64-28,x=sideSign*(29+(n%3)*3);box(world,x,2.1,z,.38,4.2,.38,trunkMat);const crown=new THREE.Mesh(new THREE.SphereGeometry(2.2,12,10),leafMat);crown.position.set(x,5,z);world.add(crown)}
- for(let n=0;n<11;n++){const z=-n*190-90,x=sideSign*(39+(n%2)*8),w=8+(n%3),h=4+(n%2);box(world,x,h/2,z,w,h,8,wallMats[n%3]);const roof=new THREE.Mesh(new THREE.ConeGeometry(w*.72,2.8,4),roofMat);roof.rotation.y=Math.PI/4;roof.position.set(x,h+1,z);world.add(roof);for(let wx of [-2,2])box(world,x+wx,2,z+4.08,1.1,1.3,.05,mat(0x49616a,.22,.15))}
-}}else{box(world,0,-.05,-1100,18,.2,2200,road);for(let x of [-9,9])box(world,x,.02,-1100,.25,.04,2200,line);for(let s of [-1,1]){box(world,s*11,-.03,-1100,3,.3,2200,side);for(let z=-2200;z<50;z+=30){box(world,s*13,3,z,.12,6,.12,mat(0x343b3c,.45,.5));box(world,s*12,6,z,.85,.16,.35,mat(0xe7dca8,.25))}for(let i=0;i<150;i++){let z=-i*14-8,h=12+Math.random()*26,w=7+Math.random()*6;const b=box(world,s*(19+Math.random()*4),h/2,z,w,h,9,mat([0x777e84,0x948b7f,0x63767b,0x9d978c][i%4]));for(let y=2;y<h-2;y+=3)for(let x=-w/2+1;x<w/2;x+=2)box(b,x,y,4.53,.85,1.2,.06,mat(0x29404c,.2,.3));}}}
+ box(world,sideSign*86,-.18,-1100,132,.18,2200,fieldMat);
+ // Полоса леса с несколькими рядами деревьев, кустами и просветами
+ box(world,sideSign*70,-.09,-1100,32,.08,2200,forestFloor);
+ for(let n=0;n<92;n++){
+  const z=-n*24-12;
+  for(let row=0;row<3;row++){
+   const x=sideSign*(34+row*8+((n*7+row*11)%9));
+   const h=5.5+((n*13+row*5)%5)*.55,r=1.65+((n+row*3)%4)*.22;
+   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,h*.48,7),trunkMat);trunk.position.set(x,h*.24,z+((n%3)-1)*3);world.add(trunk);
+   const crown=new THREE.Mesh(new THREE.ConeGeometry(r,h*.62,8),[leafDark,leafMid,leafLight][(n+row)%3]);crown.position.set(x,h*.68,z+((n%3)-1)*3);crown.castShadow=true;world.add(crown);
+   const crown2=new THREE.Mesh(new THREE.ConeGeometry(r*.73,h*.48,8),leafMid);crown2.position.set(x,h*.88,z+((n%3)-1)*3);world.add(crown2);
+  }
+  // Низкие кусты на переднем краю леса
+  if(n%2===0){const bush=new THREE.Mesh(new THREE.DodecahedronGeometry(1.05,0),leafDark);bush.position.set(sideSign*(29+(n%4)*1.3),.75,z);bush.scale.set(1.4,.8,1.1);world.add(bush)}
+ }
+ // Три деревни вдоль трассы с боковыми улицами, домами, сараями и заборами
+ for(let village=0;village<3;village++){
+  const centerZ=-260-village*690;
+  const villageX=sideSign*(58+(village%2)*8);
+  box(world,sideSign*43,-.035,centerZ,22,.12,118,roadVillage);
+  for(let row=0;row<2;row++)for(let house=0;house<4;house++){
+   const x=villageX+sideSign*(row*13-7),z=centerZ-48+house*31+(row?13:0);
+   const w=7.5+(house%2)*1.4,h=4.2+(house%3)*.35,d=7.2;
+   box(world,x,h/2,z,w,h,d,wallMats[(house+row+village)%wallMats.length]);
+   const roof=new THREE.Mesh(new THREE.ConeGeometry(w*.78,2.7,4),house%3===0?roofBlue:roofMat);roof.rotation.y=Math.PI/4;roof.position.set(x,h+1.25,z);roof.castShadow=true;world.add(roof);
+   box(world,x,h*.43,z-d/2-.035,1.15,1.45,.08,windowMat);
+   box(world,x-sideSign*w*.25,h*.43,z-d/2-.04,.9,1.2,.08,windowMat);
+   box(world,x+sideSign*w*.28,.95,z-d/2-.1,1.1,1.9,.12,woodMat);
+   if(house===1&&row===0){const chimney=box(world,x+w*.25,h+2.2,z, .65,2.2,.65,mat(0x79594b));chimney.castShadow=true}
+   // Маленький двор и секции деревянного забора
+   for(let k=0;k<4;k++){box(world,x-w/2-1,.55,z-d/2+k*2, .14,1.1,.14,woodMat);box(world,x-w/2-1,.9,z-d/2+k*2,.14,.12,.14,woodMat)}
+   box(world,x-w/2-1,.55,z-d/2+3, .14,.12,6,woodMat);
+  }
+  // Сарай, придорожная остановка и фонари
+  const barnX=sideSign*(villageX+22);box(world,barnX,2.1,centerZ+20,10,4.2,12,mat(0x9b6244));
+  const barnRoof=new THREE.Mesh(new THREE.ConeGeometry(8,3,4),roofMat);barnRoof.rotation.y=Math.PI/4;barnRoof.position.set(barnX,5,centerZ+20);world.add(barnRoof);
+  box(world,sideSign*39,1.45,centerZ-12,4.8,2.9,.22,mat(0x8c795d));
+  for(let lampZ of [centerZ-42,centerZ+42]){const pole=box(world,sideSign*31,3,lampZ,.12,6,.12,mat(0x343b3c));const bulb=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),new THREE.MeshBasicMaterial({color:0xffe6a3}));bulb.position.set(sideSign*31,5.9,lampZ);world.add(bulb)}
+ }
+ // Полевые изгороди и небольшие группы деревьев на дальнем горизонте
+ for(let n=0;n<18;n++){const z=-n*118-45;box(world,sideSign*111,.55,z, .18,1.1,24,woodMat);for(let t=0;t<3;t++){const x=sideSign*(105+t*3);const shrub=new THREE.Mesh(new THREE.SphereGeometry(1.2,8,6),leafMid);shrub.position.set(x,1.1,z-8+t*8);world.add(shrub)}}
+}}}else{box(world,0,-.05,-1100,18,.2,2200,road);for(let x of [-9,9])box(world,x,.02,-1100,.25,.04,2200,line);for(let s of [-1,1]){box(world,s*11,-.03,-1100,3,.3,2200,side);for(let z=-2200;z<50;z+=30){box(world,s*13,3,z,.12,6,.12,mat(0x343b3c,.45,.5));box(world,s*12,6,z,.85,.16,.35,mat(0xe7dca8,.25))}for(let i=0;i<150;i++){let z=-i*14-8,h=12+Math.random()*26,w=7+Math.random()*6;const b=box(world,s*(19+Math.random()*4),h/2,z,w,h,9,mat([0x777e84,0x948b7f,0x63767b,0x9d978c][i%4]));for(let y=2;y<h-2;y+=3)for(let x=-w/2+1;x<w/2;x+=2)box(b,x,y,4.53,.85,1.2,.06,mat(0x29404c,.2,.3));}}}
 const wetRoad=new THREE.Mesh(new THREE.PlaneGeometry(mapType==='track'?23:17,2200),new THREE.MeshPhysicalMaterial({color:0x718894,roughness:rain?.065:.9,metalness:rain?.48:.02,clearcoat:rain?1:0,clearcoatRoughness:.05,transparent:true,opacity:rain?.52:0,depthWrite:false}));
 wetRoad.rotation.x=-Math.PI/2;wetRoad.position.set(0,mapType==='track'?.041:.061,-1100);world.add(wetRoad);
 if(rain){const puddleMat=new THREE.MeshPhysicalMaterial({color:0x8ba0a8,roughness:.04,metalness:.5,clearcoat:1,transparent:true,opacity:.5,depthWrite:false});for(let i=0;i<180;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(.4+Math.random(),18),puddleMat);p.rotation.x=-Math.PI/2;p.scale.y=.25;p.position.set((Math.random()-.5)*(mapType==='track'?18:13),mapType==='track'?.044:.064,-2150+Math.random()*2100);world.add(p)}}
