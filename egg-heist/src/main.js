@@ -16,7 +16,7 @@ const eggs=[];for(let i=0;i<18;i++)eggs.push(egg((Math.random()-.5)*36,0,(Math.r
 const money=document.querySelector('#money'),power=document.querySelector('#power'),count=document.querySelector('#eggs'),toast=document.querySelector('#toast');let held=null,score=0,playing=false,keys={},joy={x:0,y:0},toastTimer=0;
 function notify(s){toast.textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.textContent='',1800)}
 function nearest(){let best=null,d=3;for(const e of eggs){if(!e.visible)continue;const n=e.position.distanceTo(player.position);if(n<d){d=n;best=e}}return best}
-function action(){if(!playing)return;if(held){held.position.copy(player.position);held.position.y=2.2;held.position.z-=.8;held.visible=false;held=null;score++;count.textContent=score;notify('Яйцо доставлено! +1 🥚');return}const e=nearest();if(e){held=e;e.visible=false;notify('Яйцо у тебя! Беги на базу!')}else notify('Подойди ближе к яйцу')}
+function action(){if(!playing)return;if(held){notify('Отнеси яйцо на свою базу!');return}const e=nearest();if(e){held=e;e.visible=false;notify('Яйцо у тебя! Беги на базу!')}else notify('Подойди ближе к яйцу')}
 document.querySelector('#action').addEventListener('pointerdown',e=>{e.preventDefault();action()});
 document.querySelector('#play').onclick=()=>{playing=true;document.querySelector('#start').style.display='none';notify('Побежали! Подбирай яйца.')};
 const pad=document.querySelector('#pad'),knob=pad.querySelector('i');let active=false;
