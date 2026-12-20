@@ -1,4 +1,4 @@
-import * as THREE from 'three';import './style.css';
+import * as THREE from 'three';import '../style.css';
 const root=document.querySelector('#scene'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc1d1);scene.fog=new THREE.Fog(0x9fc1d1,100,360);
 const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,600);camera.position.set(0,5,12);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
