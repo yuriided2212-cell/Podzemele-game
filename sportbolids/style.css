@@ -12,3 +12,10 @@
 #menu .panel{background:linear-gradient(145deg,#101713f2,#050806f5);border-color:#9bb8a22b;box-shadow:0 18px 55px #000c}
 #menu .showroom:after{content:'SHOWROOM';position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:5px;color:#c5d6ca88}
 #menu .driver{bottom:42px;left:calc(50% - 168px);transform:scale(.82);transform-origin:bottom center}
+
+/* Green studio backdrop for the Vesta showroom */
+#menu{background:radial-gradient(ellipse at 50% 34%,#286c3e 0%,#123c27 38%,#06150d 76%,#020503 100%)!important}
+#menu .showroom{background:linear-gradient(180deg,#2c7d45 0%,#16492d 72%,#07180e 100%);border-radius:18px;border:1px solid #8ce8a333;box-shadow:inset 0 0 55px #031008aa,0 12px 35px #0008}
+#menu .showroom:before{background-size:contain;background-position:center bottom;filter:drop-shadow(0 18px 22px #000b)}
+#menu .panel{background:linear-gradient(145deg,#071b10ed,#041008f5);border-color:#9cebb544}
+#engineToggle,#lightsToggle{background:#123a26;border-color:#76df98;color:#eaffef}
