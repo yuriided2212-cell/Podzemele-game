@@ -1,0 +1,6 @@
+{
+  "appId": "com.podzemele.eggheist",
+  "appName": "Egg Heist",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
