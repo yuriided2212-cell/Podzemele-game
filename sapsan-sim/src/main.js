@@ -29,9 +29,9 @@ function makeTrain(){
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color('#9bc9df');scene.fog=new THREE.Fog('#b9d1dc',55,240);
  camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,900);
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('world').appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight('#e5f4ff','#5b674d',2));let sun=new THREE.DirectionalLight('#fff0d4',2.2);sun.position.set(-35,60,30);sun.castShadow=true;scene.add(sun);
- const ground=mat('#4f7850');box(scene,500,.5,500,0,-.55,0,ground);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;$('world').appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight('#e5f4ff','#5b674d',2));let sun=new THREE.DirectionalLight('#fff0d4',2.5);sun.position.set(-35,70,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;sun.shadow.bias=-0.00025;scene.add(sun);
+ const ground=mat('#526d45');let terrain=box(scene,500,.5,500,0,-.55,0,ground);terrain.receiveShadow=true;
  const ballast=mat('#6a6862'),rail=mat('#555b60',.65),sleeper=mat('#443d36'),steel=mat('#9ca6aa',.7);
  box(scene,8,.28,500,0,-.15,0,ballast);
  for(let x of [-1.25,1.25]){box(scene,.18,.25,500,x,.08,0,rail)}
@@ -40,11 +40,11 @@ function init(){
  for(let z=-240;z<245;z+=35){for(let x of [-5,5]){box(scene,.22,8,.22,x,3.5,z,steel);box(scene,10,.18,.18,0,7,z,steel)}}
  // forest, fields, distant settlement
  const treeMat=mat('#315c3c'),trunk=mat('#604b37'),house=mat('#b9b2a1'),roof=mat('#6c4540');
- for(let i=0;i<130;i++){let z=(i*37%470)-235;for(let side of [-1,1]){let x=side*(12+(i*19%65));let h=5+(i*13%9);let t=new THREE.Group();cyl(t,.25,.35,2,0,1,0,trunk,0);let crown=new THREE.Mesh(new THREE.ConeGeometry(2.2,h,7),treeMat);crown.position.y=2+h/2;t.add(crown);t.position.set(x,0,z);scene.add(t)}}
+ for(let i=0;i<130;i++){let z=(i*37%470)-235;for(let side of [-1,1]){let x=side*(12+(i*19%65));let h=5+(i*13%9);let t=new THREE.Group();let tr=cyl(t,.25,.35,2,0,1,0,trunk,0);tr.castShadow=true;let crown=new THREE.Mesh(new THREE.ConeGeometry(2.2,h,7),treeMat);crown.position.y=2+h/2;crown.castShadow=true;crown.receiveShadow=true;t.add(crown);t.position.set(x,0,z);scene.add(t)}}
  for(let i=0;i<12;i++){let z=(i*41%440)-220;let h=2+(i%3);box(scene,4,h,5,20+(i%2)*4,h/2,z,house);let r=new THREE.Mesh(new THREE.ConeGeometry(4,2,4),roof);r.position.set(22+(i%2)*4,h+1,z);r.rotation.y=Math.PI/4;scene.add(r)}
- train=makeTrain();scene.add(train);
+ train=makeTrain();train.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(train);
  // small station platforms along the line
- for(let z of [-190,-70,70,190]){box(scene,7,.35,42,7,.1,z,mat('#888e90'));for(let i=0;i<4;i++)box(scene,2.8,2.5,.2,11,1.25,z-14+i*9,mat('#a5b8c2',.2))}
+ for(let z of [-190,-70,70,190]){let p=box(scene,7,.35,42,7,.1,z,mat('#888e90'));p.receiveShadow=true;for(let i=0;i<4;i++){let shelter=box(scene,2.8,2.5,.2,11,1.25,z-14+i*9,mat('#a5b8c2',.2));shelter.castShadow=true}}
 }
 function notify(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2100)}
 function start(dir){routeDir=dir;travel=0;kmh=0;throttle=0;paused=false;cab=false;$('routeLabel').textContent=dir===1?'САНКТ-ПЕТЕРБУРГ → МОСКВА':'МОСКВА → САНКТ-ПЕТЕРБУРГ';$('station').textContent='СТАРТ';$('menu').classList.add('hidden');$('hud').classList.remove('hidden');notify('Отправление! Набирайте скорость.')}
